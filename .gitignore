@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Môi trường ảo (KHÔNG nộp)
+.venv/
+venv/
+env/
+
+# Công cụ
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Mô hình lưu ra khi chạy demo / test
+*.model.json
+
+# IDE / hệ điều hành
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Bí mật
+.env

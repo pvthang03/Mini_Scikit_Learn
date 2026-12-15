@@ -1,0 +1,3 @@
+# [C] Cấu hình dự án: [project] (tên, phiên bản, python>=3.12, dependencies numpy, matplotlib),
+# [project.optional-dependencies] dev (ruff, mypy, pytest, pytest-cov, scikit-learn),
+# [tool.ruff], [tool.mypy] (strict), [tool.pytest.ini_options], [tool.coverage].
