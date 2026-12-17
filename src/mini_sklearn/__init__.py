@@ -1,1 +1,1 @@
-# [C] Xuất API công khai của package (tên các lớp/hàm chính). Cả nhóm bổ sung khi thêm module.
+# [C] Xuất API công khai của package. Chỉ C sửa; cập nhật ở bước tích hợp.

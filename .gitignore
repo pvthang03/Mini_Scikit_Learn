@@ -28,3 +28,11 @@ Thumbs.db
 
 # Bí mật
 .env
+
+# File tạm khi biên dịch LaTeX (docs/de_xuat)
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk

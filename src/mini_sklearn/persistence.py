@@ -1,1 +1,1 @@
-# [B] Lưu/tải mô hình ra JSON, registry tên lớp, from_dict (mẫu Factory/Registry).
+# [B] Lưu/tải JSON: estimator <-> dict qua get_params() + thuộc tính hậu tố _. Registry tên lớp (_registry) dựng từ cây lớp con của BaseEstimator, from_dict (Factory/Registry).

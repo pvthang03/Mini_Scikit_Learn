@@ -51,11 +51,11 @@ Mini_Scikit_Learn/
 ├── src/mini_sklearn/               ── MÃ NGUỒN (package chính) ──
 │   ├── __init__.py                 [C] xuất API công khai
 │   ├── __main__.py                 [C] CLI demo: python -m mini_sklearn
-│   ├── exceptions.py               [C] cây exception (làm ĐẦU TIÊN)
+│   ├── exceptions.py               [C] cây exception            ★ HỢP ĐỒNG
 │   │
-│   ├── base.py                     [A] BaseEstimator (ABC), BaseClassifier, BaseRegressor
-│   ├── protocols.py                [A] Protocol Predictor, Transformer
-│   ├── mixins.py                   [A] ReprMixin, ClassifierMixin, TransformerMixin
+│   ├── protocols.py                [A] Protocol Estimator, Predictor, Transformer   ★ HỢP ĐỒNG
+│   ├── base.py                     [A] BaseEstimator (ABC), BaseClassifier, BaseRegressor   ◆ NỀN MÓNG
+│   ├── mixins.py                   [A] ReprMixin, ClassifierMixin, TransformerMixin         ◆ NỀN MÓNG
 │   ├── clone.py                    [C] clone(): bản sao chưa huấn luyện (Prototype)
 │   │
 │   ├── models/                     ── CÁC MÔ HÌNH ──
@@ -85,7 +85,7 @@ Mini_Scikit_Learn/
 │       └── grid_search.py          GridSearchCV
 │
 ├── tests/                          ── KIỂM THỬ (pytest), cấu trúc giống src/ ──
-│   ├── conftest.py                 [C] fixture dùng chung, seed cố định, FakeEstimator
+│   ├── conftest.py                 [C] fixture DỮ LIỆU dùng chung, seed cố định   ★ HỢP ĐỒNG
 │   ├── test_exceptions.py          [C]
 │   ├── test_base.py                [A]
 │   ├── test_mixins.py              [A]
@@ -93,6 +93,7 @@ Mini_Scikit_Learn/
 │   ├── test_persistence.py         [B]
 │   ├── test_datasets.py            [C]
 │   ├── test_metrics.py             [C]
+│   ├── test_integration.py         [C] test end-to-end, nơi duy nhất dùng mã cả 3 mảng
 │   ├── models/                     [A] linear_regression, knn, kmeans · [B] decision_tree
 │   ├── preprocessing/              [B] scalers, label_encoder
 │   ├── model_selection/            [C] split, validation, grid_search
@@ -105,6 +106,7 @@ Mini_Scikit_Learn/
 │
 └── docs/                           ── TÀI LIỆU NỘP ──
     ├── DeXuat.pdf                  [B] file đề xuất (Mốc 1)
+    ├── de_xuat/DeXuat.tex          [B] mã nguồn LaTeX của đề xuất (sửa file này rồi biên dịch lại)
     ├── class_diagram/              [B ghép, mỗi người vẽ phần mình] ClassDiagram.drawio + .png
     ├── report/                     BaoCao.pdf, Checklist.pdf, Slides.pdf (Mốc 2)
     └── submission/                 [C] KiemTra.txt, Repo.txt cho từng mốc
@@ -151,10 +153,10 @@ Cây exception riêng: `MiniSklearnError` → `NotFittedError`, `InvalidParamete
 | File | Ý nghĩa |
 |---|---|
 | `base.py` | `BaseEstimator` là ABC, có `get_params`/`set_params` dùng chung. `fit()` kiểm tra đầu vào rồi gọi `_fit()` trừu tượng (**Template Method**). Cây kế thừa `BaseEstimator → BaseClassifier / BaseRegressor → mô hình cụ thể` (checklist 07, 08). |
-| `protocols.py` | `Predictor`, `Transformer` dạng `typing.Protocol`. Pipeline và grid search dựa vào đây để nhận bất kỳ đối tượng nào có đủ phương thức (checklist 08). |
+| `protocols.py` | `Estimator` (`fit`, `get_params`, `set_params`), `Predictor` (thêm `predict`), `Transformer` (thêm `transform`) dạng `typing.Protocol`. Pipeline, persistence, clone, cross-validation và grid search **chỉ dựa vào các Protocol này**, nên B và C không phải chờ mô hình thật của A (checklist 08). |
 | `mixins.py` | `ReprMixin`, `ClassifierMixin` (`score`), `TransformerMixin` (`fit_transform`). Mỗi mixin phải được dùng cho **≥ 2 lớp** (checklist 09). |
 
-> ⚠️ **Cả nhóm chốt chữ ký của `BaseEstimator` và các Protocol trong tuần đầu** (tên phương thức, tham số, kiểu trả về) trước khi viết mã, vì B và C phụ thuộc vào chúng.
+> ⚠️ **Hợp đồng chung được chốt đầu tiên** (`exceptions.py`, `protocols.py`, fixture dữ liệu, `pyproject.toml`), sau đó đến **nền móng** (`base.py`, `mixins.py`). Xem mục [Làm việc độc lập](#làm-việc-độc-lập).
 
 #### Tầng 2: các estimator cụ thể
 | Vị trí | Mảng | Ý nghĩa |
@@ -170,7 +172,7 @@ Cây exception riêng: `MiniSklearnError` → `NotFittedError`, `InvalidParamete
 | `clone.py` | C | Tạo bản sao chưa huấn luyện từ `get_params()` (**Prototype**). Cross-validation và grid search cần bản sao "sạch" cho mỗi fold, mỗi bộ tham số. |
 | `metrics.py` | C | Các hàm chấm điểm và `ConfusionMatrix` (có `__add__` để cộng dồn qua các fold, checklist 06). |
 | `model_selection/` | C | `split.py` chứa `train_test_split` và `KFold` (`split()` là generator). `param_grid.py` chứa `ParamGrid`, một container. `validation.py` chứa `cross_val_score` (tham số `scoring=` là callback, checklist 01) và `CVResult`. `grid_search.py` chứa `GridSearchCV`. |
-| `persistence.py` | B | Lưu và tải mô hình ra JSON. Thuộc tính lớp `_registry` ánh xạ tên lớp sang lớp, `from_dict` là `@classmethod` (**Factory/Registry**, checklist 04). |
+| `persistence.py` | B | Lưu và tải mô hình ra JSON: estimator ↔ dict qua `get_params()` và các thuộc tính có hậu tố `_`. Thuộc tính lớp `_registry` ánh xạ tên lớp sang lớp, **dựng từ cây lớp con của `BaseEstimator`**, nên các mô hình không cần import `persistence` để tự đăng ký. `from_dict` là `@classmethod` (**Factory/Registry**, checklist 04). |
 | `datasets.py` | C | Đọc CSV trong `data/` qua context manager tự viết (checklist 10). |
 
 #### Đỉnh: `__main__.py` [C]
@@ -179,7 +181,9 @@ Cho phép chạy `python -m mini_sklearn`. Đây là kịch bản demo: tải Ir
 ### 3. `tests/`: kiểm thử
 
 - **Cấu trúc giống `src/`**: muốn tìm test của `src/mini_sklearn/models/knn.py` thì mở `tests/models/test_knn.py`. Người viết module nào thì viết test cho module đó.
-- `conftest.py` [C] chứa fixture dùng chung cho cả nhóm (dữ liệu Iris, dữ liệu hồi quy, seed cố định) và `FakeEstimator`, một estimator giả để test grid search mà không phụ thuộc mô hình thật (checklist 11: fixture, fake).
+- `conftest.py` [C] chỉ chứa **fixture dữ liệu** dùng chung (Iris, dữ liệu hồi quy, seed cố định). Đây là một phần của hợp đồng chung.
+- **Lớp giả (fake) mỗi người tự viết trong file test của mình**: `FakeEstimator` trong test grid search (C), transformer giả trong test Pipeline (B)... Nhờ vậy test của ai chỉ cần mã của người đó, hợp đồng và nền móng (checklist 11: fixture, fake).
+- `test_integration.py` [C] là **nơi duy nhất** test mã của cả 3 mảng chạy cùng nhau, viết ở bước tích hợp.
 - `comparison/` chứa các test so sánh với scikit-learn thật. Mỗi file nên bắt đầu bằng `pytest.importorskip("sklearn")` để máy không cài sklearn vẫn chạy được phần test còn lại.
 - **Tái lập được**: mọi chỗ có ngẫu nhiên (KMeans, split, KFold) đều nhận `random_state`, và test không được cần mạng.
 - Ngoài fixture, nhớ dùng đủ `@pytest.mark.parametrize` và `pytest.raises`. Mục tiêu coverage **≥ 70%**.
@@ -201,25 +205,36 @@ Không đưa dữ liệu lớn lên Git.
 
 ---
 
-## Thứ tự làm việc (Mốc 1)
+## Làm việc độc lập
 
-```text
-Tuần 1   Cả nhóm  ── chốt chữ ký BaseEstimator + Protocol
-         C        ── pyproject.toml, exceptions.py, conftest.py
-         A        ── base.py, protocols.py
-Sau đó   A        ── LinearRegression, kNN + test
-         B        ── 3 bộ tiền xử lý + test, DeXuat.pdf, class diagram nháp
-         C        ── datasets, split, metrics + test
-Cuối     C        ── chạy 3 lệnh kiểm tra → KiemTra.txt, gắn tag moc1
-```
+Một thư viện có kế thừa thì không tách rời hoàn toàn được, nên nhóm **gom mọi phụ thuộc chéo vào đầu đồ án**. Sau đó, mỗi người chỉ phụ thuộc vào giao diện, không phụ thuộc vào mã cài đặt của người khác. Chi tiết xem mục 3.1 của [docs/DeXuat.pdf](docs/DeXuat.pdf).
 
-**Mốc 2:** A làm K-means, hoàn thiện mixin và test so sánh. B làm Pipeline, cây quyết định, persistence và class diagram cuối. C làm KFold, cross-validation, grid search, CLI demo và lo cho coverage ≥ 70%.
+1. **★ Hợp đồng chung, chốt đầu tiên:** `exceptions.py` (C), `protocols.py` (A), fixture dữ liệu trong `tests/conftest.py` (C), `pyproject.toml` (C). Sau khi chốt thì **đóng băng**: muốn sửa phải mở PR riêng (tiêu đề bắt đầu bằng `contract:`) và được **cả 3 người duyệt**.
+2. **◆ Nền móng, merge ngay sau hợp đồng:** `base.py`, `mixins.py` (A). Đây là phần duy nhất người khác kế thừa trực tiếp. Trong lúc A làm nền móng, B và C chỉ làm phần không cần đến nó.
+3. **Phụ thuộc vào giao diện, không vào lớp cụ thể:** Pipeline, persistence, clone, cross-validation, grid search chỉ gọi phương thức trong Protocol. **Không import mô hình cụ thể của người khác** (trừ `__main__.py` và `test_integration.py`).
+4. **Test độc lập:** test của mỗi người chỉ dùng mã của mình, hợp đồng, nền móng và lớp giả tự viết.
+5. **Mỗi file một chủ** (ghi ở dòng đầu file): chỉ chủ file được sửa, nên không xảy ra xung đột khi merge. Cần đổi file của người khác thì mở issue cho chủ file.
+
+### Kế hoạch theo giai đoạn (3 cột chạy song song)
+
+| Giai đoạn | A | B | C |
+|---|---|---|---|
+| **Hợp đồng chung** ★ | `protocols.py` | Cập nhật đề xuất, khung class diagram | Repo, `pyproject.toml`, `exceptions.py`, `conftest.py`, `data/` |
+| **Nền móng** ◆ | `base.py`, `mixins.py`, test → merge | `tree/criteria.py`, `tree/node.py`, test | `metrics.py`, test |
+| **Phát triển Mốc 1** | LinearRegression, kNN, `distances.py`, test | BaseScaler, StandardScaler, MinMaxScaler, LabelEncoder, test | `datasets.py` + context manager, `train_test_split`, test |
+| **Nộp Mốc 1** | Ruff, mypy sạch phần mình | Class diagram nháp | `KiemTra.txt`, tag `moc1` |
+| **Phát triển Mốc 2** | KMeans, hoàn thiện mixin, so sánh scikit-learn, tổng hợp báo cáo mục 7 | Pipeline, cây quyết định, persistence | KFold, `clone`, `cross_val_score`, `ParamGrid`, `GridSearchCV`, CLI demo |
+| **Tích hợp** | Tích hợp (C chủ trì): `test_integration.py`, coverage ≥ 70%, class diagram cuối (B), báo cáo | | |
+| **Nộp Mốc 2** | Slide, demo, `KiemTra.txt`, `Checklist.pdf`, tag `moc2` | | |
+
+Chỉ có **3 thời điểm cả nhóm cần làm cùng nhau**: chốt hợp đồng, merge nền móng và tích hợp.
 
 ## Quy ước Git
 
 - **Mỗi người commit bằng tài khoản của mình**, commit đều đặn. Repo chỉ có vài commit lớn sát hạn sẽ bị xem xét khi chấm điểm cá nhân.
 - Không push thẳng vào `main`. Mỗi việc làm trên một nhánh riêng, đặt tên theo mảng, ví dụ `a/base-estimator`, `b/scalers`, `c/metrics`.
-- **Review chéo qua pull request** theo vòng **A → B → C → A**: A review PR của C, B review PR của A, C review PR của B.
+- **Review chéo qua pull request** theo vòng **A → B → C → A**: PR của A do B duyệt, PR của B do C duyệt, PR của C do A duyệt.
+- **Chỉ sửa file mình sở hữu.** PR sửa hợp đồng chung phải có tiêu đề bắt đầu bằng `contract:` và được cả 3 người duyệt.
 - Trước khi mở PR, phải chạy cả 3 lệnh `ruff check .`, `mypy --strict src`, `pytest` và không có lỗi.
 - Commit message ngắn gọn, ví dụ `feat(knn): thêm tham số metric`, `test(metrics): parametrize precision/recall`.
 - Gắn tag `moc1` / `moc2` vào đúng commit được chấm: `git tag moc1 && git push origin moc1`.
