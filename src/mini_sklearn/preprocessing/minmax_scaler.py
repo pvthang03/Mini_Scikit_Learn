@@ -5,6 +5,8 @@ import numpy as np
 class MinMaxScaler(BaseScaler):
     """Scale each feature to a specified range using training data."""
 
+     _param_names = ("feature_range",)
+
     def __init__(self, feature_range=(0, 1)):
         """Initialize the MinMaxScaler.
 
@@ -27,10 +29,7 @@ class MinMaxScaler(BaseScaler):
         self._range[self._range == 0] = 1
 
     def transform(self, X):
-        if not hasattr(self, "_range"):
-            raise ValueError("Scaler has not been fitted.") # Để đại bữa sau sửa thành NotFitted
-        if X.ndim != 2 or X.shape[1] != self._features:
-            raise ValueError("The number of features is incorrect.") # Để đại bữa sau sửa thành ShapeMisMatch
+        X = self._validate_X_predict(X)
         a, b = self._feature_range
         return a + (b - a) * (X - self._min) / self._range
 
