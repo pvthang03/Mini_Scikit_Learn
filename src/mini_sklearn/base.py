@@ -336,4 +336,7 @@ class BaseClassifier(BaseEstimator):
         """
         if y is None:
             raise ShapeMismatchError("y is required for fitting")
-        return super()._validate_y(X, y)
+        arr = np.asarray(super()._validate_y(X, y))
+        if arr.dtype.kind == "f" and not np.isfinite(arr).all():
+            raise InvalidParameterError("y must not contain NaN or infinite values")
+        return arr
