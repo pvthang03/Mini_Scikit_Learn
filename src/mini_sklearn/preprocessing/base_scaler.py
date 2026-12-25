@@ -1,7 +1,8 @@
-from abc import ABC, abstractmethod
+from abc import abstractmethod
+from mini_sklearn.base import BaseEstimator
+from mini_sklearn.mixins import ReprMixin, TransformerMixin
 
-
-class BaseScaler(ABC):
+class BaseScaler(ReprMixin, TransformerMixin, BaseEstimator):
     """Abstract base class for feature scalers."""
 
     @abstractmethod
