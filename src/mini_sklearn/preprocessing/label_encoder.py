@@ -1,22 +1,36 @@
+"""Encoding and decoding of categorical target labels."""
+
+from typing import Any, Self
+
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
+
 from mini_sklearn.base import BaseEstimator
 from mini_sklearn.mixins import ReprMixin, TransformerMixin
+
 
 class LabelEncoder(ReprMixin, TransformerMixin, BaseEstimator):
     """Encode target labels into integer values."""
 
-    def fit(self, X, y=None):
+    def fit(self, X: ArrayLike, y: ArrayLike | None = None) -> Self:
         """Fit the encoder to target labels.
 
-        Args:
-            X: One-dimensional array of target labels.
-            y: Ignored.
+        Parameters
+        ----------
+        X : array-like of shape (n_samples,)
+            Target labels.
+        y : array-like or None, default=None
+            Ignored.
 
-        Returns:
-            The fitted encoder.
+        Returns
+        -------
+        self : LabelEncoder
+            Fitted encoder.
 
-        Raises:
-            ValueError: If the input shape is invalid.
+        Raises
+        ------
+        ValueError
+            If X is not one-dimensional or is empty.
         """
 
         X = np.asarray(X)
@@ -27,15 +41,17 @@ class LabelEncoder(ReprMixin, TransformerMixin, BaseEstimator):
         self._is_fitted = True
         return self
 
-    def _fit(self, X, y=None):
+    def _fit(
+        self, X: NDArray[Any], y: ArrayLike | None = None
+    ) -> None:
         """Learn unique classes and their corresponding integer values.
 
-        Args:
-            X: One-dimensional array of target labels.
-            y: Ignored.
-
-        Returns:
-            None.
+        Parameters
+        ----------
+        X : ndarray of shape (n_samples,)
+            Validated target labels.
+        y : array-like or None, default=None
+            Ignored.
         """
 
         self._classes = np.unique(X)
@@ -43,18 +59,24 @@ class LabelEncoder(ReprMixin, TransformerMixin, BaseEstimator):
             label: i for i, label in enumerate(self._classes)
         }
 
-    def transform(self, X):
+    def transform(self, X: ArrayLike) -> NDArray[np.int_]:
         """Encode target labels using the learned mapping.
 
-        Args:
-            X: One-dimensional array of target labels.
+        Parameters
+        ----------
+        X : array-like of shape (n_samples,)
+            Target labels to encode.
 
-        Returns:
-            Encoded integer values.
+        Returns
+        -------
+        ndarray of shape (n_samples,)
+            Encoded integer labels.
 
-        Raises:
-            ValueError: If the encoder has not been fitted,
-                the input shape is invalid or contains unknown labels.
+        Raises
+        ------
+        ValueError
+            If the encoder has not been fitted, X is not
+            one-dimensional, or X contains unknown labels.
         """
 
         if not self._is_fitted:
@@ -69,18 +91,24 @@ class LabelEncoder(ReprMixin, TransformerMixin, BaseEstimator):
             dtype=int
         )
 
-    def inverse_transform(self, X):
+    def inverse_transform(self, X: ArrayLike) -> NDArray[Any]:
         """Convert encoded integer values back to original labels.
 
-        Args:
-            X: One-dimensional array of encoded integer values.
+        Parameters
+        ----------
+        X : array-like of shape (n_samples,)
+            Encoded integer labels.
 
-        Returns:
+        Returns
+        -------
+        ndarray of shape (n_samples,)
             Original target labels.
 
-        Raises:
-            ValueError: If the encoder has not been fitted,
-                the input shape is invalid or contains invalid values.
+        Raises
+        ------
+        ValueError
+            If the encoder has not been fitted, X is not
+            one-dimensional, or X contains invalid encoded values.
         """
 
         if not self._is_fitted:
@@ -95,7 +123,7 @@ class LabelEncoder(ReprMixin, TransformerMixin, BaseEstimator):
         return self._classes[X]
 
     @property
-    def classes_(self):
+    def classes_(self) -> NDArray[Any]:
         """Return a defensive copy of the learned classes."""
 
         return self._classes.copy()
