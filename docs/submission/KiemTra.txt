@@ -1,14 +1,14 @@
-﻿> python -m ruff check .
+$ ruff check . 
 All checks passed!
-
-> python -m mypy --strict src
+ 
+$ mypy --strict src 
 Success: no issues found in 30 source files
-
-> python -m pytest
+ 
+$ pytest 
 ============================= test session starts =============================
-platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- D:\HCMUS\Coding\Object Oriented Programming\Projects\Mini_Scikit_Learn\.venv\Scripts\python.exe
+platform win32 -- Python 3.14.6, pytest-9.2.0, pluggy-1.7.0 -- D:\Mini_Scikit_Learn\.venv\Scripts\python.exe
 cachedir: .pytest_cache
-rootdir: D:\HCMUS\Coding\Object Oriented Programming\Projects\Mini_Scikit_Learn
+rootdir: D:\Mini_Scikit_Learn
 configfile: pyproject.toml
 testpaths: tests
 plugins: cov-7.1.0
@@ -79,4 +79,4 @@ tests/test_metrics.py::test_confusion_matrix_validation_errors PASSED    [ 96%]
 tests/test_mixins.py::test_repr PASSED                                   [ 98%]
 tests/test_mixins.py::test_score PASSED                                  [100%]
 
-============================= 64 passed in 13.67s =============================
+============================= 64 passed in 1.45s ==============================
