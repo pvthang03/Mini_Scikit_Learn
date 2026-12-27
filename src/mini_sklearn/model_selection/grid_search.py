@@ -1,1 +1,1 @@
-# [C] GridSearchCV (dùng clone()). Chỉ dùng Protocol Estimator/Predictor.
+"""Grid search with cross-validation."""
