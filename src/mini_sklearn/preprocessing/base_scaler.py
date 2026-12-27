@@ -19,34 +19,23 @@ class BaseScaler(ReprMixin, TransformerMixin, BaseEstimator):
     ) -> None:
         """Learn scaling parameters from data.
 
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            Validated training samples.
-        y : array-like or None, default=None
-            Ignored.
+        Args:
+            X: Validated training samples of shape (n_samples, n_features).
+            y: Ignored.
         """
 
     @abstractmethod
     def transform(self, X: ArrayLike) -> NDArray[np.float64]:
         """Scale data using learned parameters.
 
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Input samples.
+        Args:
+            X: Input samples of shape (n_samples, n_features).
 
-        Returns
-        -------
-        ndarray of shape (n_samples, n_features)
-            Scaled samples.
+        Returns:
+            Scaled samples with the same shape as X.
 
-        Raises
-        ------
-        NotFittedError
-            If the scaler has not been fitted.
-        ShapeMismatchError
-            If X has an invalid shape or number of features.
-        InvalidParameterError
-            If X contains invalid values.
+        Raises:
+            NotFittedError: If the scaler has not been fitted.
+            ShapeMismatchError: If X has an invalid shape or number of features.
+            InvalidParameterError: If X contains invalid values.
         """

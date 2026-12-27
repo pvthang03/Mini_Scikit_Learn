@@ -6,6 +6,10 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from mini_sklearn.base import BaseEstimator
+from mini_sklearn.exceptions import (
+    InvalidParameterError,
+    ShapeMismatchError,
+)
 from mini_sklearn.mixins import ReprMixin, TransformerMixin
 
 
@@ -15,27 +19,20 @@ class LabelEncoder(ReprMixin, TransformerMixin, BaseEstimator):
     def fit(self, X: ArrayLike, y: ArrayLike | None = None) -> Self:
         """Fit the encoder to target labels.
 
-        Parameters
-        ----------
-        X : array-like of shape (n_samples,)
-            Target labels.
-        y : array-like or None, default=None
-            Ignored.
+        Args:
+            X: One-dimensional array of target labels.
+            y: Ignored.
 
-        Returns
-        -------
-        self : LabelEncoder
-            Fitted encoder.
+        Returns:
+            The fitted encoder.
 
-        Raises
-        ------
-        ValueError
-            If X is not one-dimensional or is empty.
+        Raises:
+            ValueError: If X is empty or not one-dimensional.
         """
 
         X = np.asarray(X)
         if X.ndim != 1 or X.size == 0:
-            raise ValueError("Invalid input shape.")
+            raise ShapeMismatchError("Invalid input shape.")
         self._is_fitted = False
         self._fit(X, y)
         self._is_fitted = True
@@ -46,12 +43,9 @@ class LabelEncoder(ReprMixin, TransformerMixin, BaseEstimator):
     ) -> None:
         """Learn unique classes and their corresponding integer values.
 
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples,)
-            Validated target labels.
-        y : array-like or None, default=None
-            Ignored.
+        Args:
+            X: Validated target labels.
+            y: Ignored.
         """
 
         self._classes = np.unique(X)
@@ -62,30 +56,23 @@ class LabelEncoder(ReprMixin, TransformerMixin, BaseEstimator):
     def transform(self, X: ArrayLike) -> NDArray[np.int_]:
         """Encode target labels using the learned mapping.
 
-        Parameters
-        ----------
-        X : array-like of shape (n_samples,)
-            Target labels to encode.
+        Args:
+            X: One-dimensional array of target labels.
 
-        Returns
-        -------
-        ndarray of shape (n_samples,)
-            Encoded integer labels.
+        Returns:
+            An array of encoded integer labels.
 
-        Raises
-        ------
-        ValueError
-            If the encoder has not been fitted, X is not
-            one-dimensional, or X contains unknown labels.
+        Raises:
+            ValueError: If the encoder has not been fitted, X is not
+                one-dimensional, or X contains unknown labels.
         """
 
-        if not self._is_fitted:
-            raise ValueError("Encoder has not been fitted.")
+        self._check_is_fitted()
         X = np.asarray(X)
         if X.ndim != 1:
-            raise ValueError("Input must be one-dimensional.")
+            raise ShapeMismatchError("Input must be one-dimensional.")
         if not np.all(np.isin(X, self._classes)):
-            raise ValueError("Input contains unknown labels.")
+            raise InvalidParameterError("Input contains unknown labels.")
         return np.array(
             [self._mapping[label] for label in X],
             dtype=int
@@ -94,33 +81,27 @@ class LabelEncoder(ReprMixin, TransformerMixin, BaseEstimator):
     def inverse_transform(self, X: ArrayLike) -> NDArray[Any]:
         """Convert encoded integer values back to original labels.
 
-        Parameters
-        ----------
-        X : array-like of shape (n_samples,)
-            Encoded integer labels.
+        Args:
+            X: One-dimensional array of encoded integer labels.
 
-        Returns
-        -------
-        ndarray of shape (n_samples,)
-            Original target labels.
+        Returns:
+            An array of original target labels.
 
-        Raises
-        ------
-        ValueError
-            If the encoder has not been fitted, X is not
-            one-dimensional, or X contains invalid encoded values.
+        Raises:
+            ValueError: If the encoder has not been fitted, X is not
+                one-dimensional, or X contains invalid encoded values.
         """
 
-        if not self._is_fitted:
-            raise ValueError("Encoder has not been fitted.")
+        self._check_is_fitted()
         X = np.asarray(X)
         if X.ndim != 1:
-            raise ValueError("Input must be one-dimensional.")
+            raise ShapeMismatchError("Input must be one-dimensional.")
         if not np.issubdtype(X.dtype, np.integer):
-            raise ValueError("Encoded labels must be integers.")
+            raise InvalidParameterError("Encoded labels must be integers.")
         if np.any(X < 0) or np.any(X >= len(self._classes)):
-            raise ValueError("Invalid encoded labels.")
-        return self._classes[X]
+            raise InvalidParameterError("Invalid encoded labels.")
+        labels: NDArray[Any] = self._classes[X]
+        return labels
 
     @property
     def classes_(self) -> NDArray[Any]:
