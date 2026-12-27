@@ -1,5 +1,6 @@
 """Evaluation metrics for machine learning tasks."""
 
+from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
@@ -29,10 +30,10 @@ def accuracy_score(y_true: ArrayLike, y_pred: ArrayLike) -> float:
     Args:
         y_true: Ground-truth labels shape (n_samples,).
         y_pred: Prediction labels shape (n_samples,).
-    
+
     Returns:
         Accuracy score within range of [0.0, 1.0].
-    
+
     Raises:
         ShapeMismatchError: If y_true and y_pred are not 1D, empty,
         or have different shapes.
@@ -62,10 +63,10 @@ def mean_squared_error(y_true: ArrayLike, y_pred: ArrayLike) -> float:
         p = np.asarray(p_raw, dtype=np.float64)
     except (TypeError, ValueError) as err:
         raise InvalidParameterError("y_true and y_pred must be numeric") from err
-    
+
     if not (np.isfinite(t).all() and np.isfinite(p).all()):
         raise InvalidParameterError("Inputs must not contain NaN or inf")
-    
+
     return float(np.mean((t - p) ** 2))
 
 
@@ -101,7 +102,7 @@ def precision_score(
 
     Returns:
         Precision score in [0.0, 1.0]. Returns 0.0 when TP + FP == 0.
-    
+
     Raises:
         ShapeMismatchError: If shapes are invalid or mismatched.
         InvalidParameterError: If average is unknown or "binary" is used on
@@ -115,14 +116,14 @@ def precision_score(
             raise InvalidParameterError(
                 "Multiclass labels detected; use average='macro'"
             )
-        
-        target = pos_label if pos_label is not None else (
-            1 if 1 in classes else classes[-1]
+
+        target = (
+            pos_label if pos_label is not None else (1 if 1 in classes else classes[-1])
         )
 
         tp, fp, _ = _counts_for_label(t, p, target)
         return 0.0 if (tp + fp) == 0 else tp / (tp + fp)
-    
+
     if average == "macro":
         scores = []
 
@@ -131,7 +132,7 @@ def precision_score(
             scores.append(0.0 if (tp + fp) == 0 else tp / (tp + fp))
 
         return float(np.mean(scores))
-    
+
     raise InvalidParameterError(f"Unknown average mode: {average!r}")
 
 
@@ -167,14 +168,14 @@ def recall_score(
             raise InvalidParameterError(
                 "Multiclass labels detected; use average='macro'"
             )
-        
-        target = pos_label if pos_label is not None else (
-            1 if 1 in classes else classes[-1]
+
+        target = (
+            pos_label if pos_label is not None else (1 if 1 in classes else classes[-1])
         )
 
         tp, _, fn = _counts_for_label(t, p, target)
         return 0.0 if (tp + fn) == 0 else tp / (tp + fn)
-    
+
     if average == "macro":
         scores = []
 
@@ -183,5 +184,142 @@ def recall_score(
             scores.append(0.0 if (tp + fn) == 0 else tp / (tp + fn))
 
         return float(np.mean(scores))
-    
+
     raise InvalidParameterError(f"Unknown average mode: {average!r}")
+
+
+class ConfusionMatrix:
+    """Confusion matrix with addition to combine counts across folds.
+
+    Rows represent true labels and columns represent predicted labels.
+
+    Attributes:
+        matrix: Defensive copy of the (n_classes, n_classes) count array.
+        labels: Immutable tuple of ordered class labels.
+    """
+
+    def __init__(self, matrix: ArrayLike, labels: Sequence[Any]) -> None:
+        """Validate and store a defensive copy of the matrix and labels.
+
+        Args:
+            matrix: Square 2D array of non-negative integer counts.
+            labels: Ordered sequence of unique class labels.
+
+        Raises:
+            ShapeMismatchError: If matrix is not non-empty square 2D or does
+                not match the number of labels.
+            InvalidParameterError: If counts are negative or labels repeat.
+        """
+        arr = np.asarray(matrix, dtype=np.int64)
+
+        if arr.ndim != 2 or arr.shape[0] != arr.shape[1] or arr.shape[0] == 0:
+            raise ShapeMismatchError("matrix must be a non-empty square 2D array")
+
+        if np.any(arr < 0):
+            raise InvalidParameterError("matrix counts must be non-negative")
+
+        label_tuple = tuple(labels)
+        if len(label_tuple) != arr.shape[0]:
+            raise ShapeMismatchError("labels length must match matrix dimensions")
+
+        if len(set(label_tuple)) != len(label_tuple):
+            raise InvalidParameterError("labels must be unique")
+
+        self._matrix: NDArray[np.int64] = arr.copy()
+        self._labels: tuple[Any, ...] = label_tuple
+
+    @classmethod
+    def from_predictions(
+        cls,
+        y_true: ArrayLike,
+        y_pred: ArrayLike,
+        labels: Sequence[Any] | None = None,
+    ) -> "ConfusionMatrix":
+        """Build a ConfusionMatrix from ground-truth and predicted labels.
+
+        Args:
+            y_true: Ground-truth labels of shape (n_samples,).
+            y_pred: Predicted labels of shape (n_samples,).
+            labels: Optional explicit label ordering. If None, uses sorted
+                unique labels across y_true and y_pred.
+
+        Returns:
+            Computed ConfusionMatrix instance.
+
+        Raises:
+            ShapeMismatchError: If y_true and y_pred have invalid shapes.
+            InvalidParameterError: If an empty labels sequence is given.
+        """
+        t, p = _validate_targets(y_true, y_pred)
+
+        if labels is None:
+            ordered_labels: list[Any] = np.unique(np.concatenate([t, p])).tolist()
+        else:
+            ordered_labels = list(labels)
+            if not ordered_labels:
+                raise InvalidParameterError("labels must not be empty")
+
+        index = {label: i for i, label in enumerate(ordered_labels)}
+        size = len(ordered_labels)
+        counts = np.zeros((size, size), dtype=np.int64)
+
+        for yt, yp in zip(t.tolist(), p.tolist(), strict=True):
+            if yt in index and yp in index:
+                counts[index[yt], index[yp]] += 1
+
+        return cls(counts, ordered_labels)
+
+    @property
+    def matrix(self) -> NDArray[np.int64]:
+        """Return a defensive copy of the confusion count matrix."""
+        return self._matrix.copy()
+
+    @property
+    def labels(self) -> tuple[Any, ...]:
+        """Return the ordered class labels."""
+        return self._labels
+
+    def __add__(self, other: object) -> "ConfusionMatrix":
+        """Add two confusion matrices that share the same ordered labels.
+
+        Args:
+            other: Another ConfusionMatrix to sum element-wise.
+
+        Returns:
+            New ConfusionMatrix with summed counts.
+
+        Raises:
+            ShapeMismatchError: If the two matrices have different labels.
+        """
+        if not isinstance(other, ConfusionMatrix):
+            return NotImplemented
+
+        if self._labels != other._labels:
+            raise ShapeMismatchError(
+                "Cannot add ConfusionMatrix objects with different labels"
+            )
+
+        return ConfusionMatrix(self._matrix + other._matrix, self._labels)
+
+    def __eq__(self, other: object) -> bool:
+        """Compare two confusion matrices by labels and cell counts.
+
+        Args:
+            other: Object to compare against.
+
+        Returns:
+            True if labels and counts are identical.
+        """
+        if not isinstance(other, ConfusionMatrix):
+            return NotImplemented
+
+        return self._labels == other._labels and bool(
+            np.array_equal(self._matrix, other._matrix)
+        )
+
+    def __repr__(self) -> str:
+        """Return a readable string representation."""
+        return (
+            f"ConfusionMatrix(labels={self._labels!r}, "
+            f"matrix={self._matrix.tolist()!r})"
+        )
