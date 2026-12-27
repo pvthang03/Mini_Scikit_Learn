@@ -1,3 +1,69 @@
-# [C] Cấu hình dự án: [project] (tên, phiên bản, python>=3.12, dependencies numpy, matplotlib),
-# [project.optional-dependencies] dev (ruff, mypy, pytest, pytest-cov, scikit-learn),
-# [tool.ruff], [tool.mypy] (strict), [tool.pytest.ini_options], [tool.coverage].
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mini-sklearn"
+version = "0.1.0"
+description = "Mini scikit-learn library for OOP Python course project."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=1.26",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff",
+    "mypy",
+    "pytest",
+    "pytest-cov",
+    "scikit-learn",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "N", "D", "I", "UP", "B"]
+ignore = [
+    "D203",  # incompatible with D211 (no blank line before class docstring)
+    "D213",  # incompatible with D212 (summary on the first docstring line)
+    "D413",  # compatible with both Google and NumPy docstring styles across team modules
+    "N802",  # allow uppercase ML matrix letters in method names such as _validate_X
+    "N803",  # allow uppercase ML matrix argument names such as X, A, B
+    "N806",  # allow uppercase ML matrix local variables such as X_train, D
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/mini_sklearn/protocols.py" = ["D102"]
+"tests/**/*.py" = ["D"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "matplotlib.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-v"
+
+[tool.coverage.run]
+source = ["src/mini_sklearn"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 70
