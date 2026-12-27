@@ -18,17 +18,12 @@ DistanceFunc = Callable[[FloatArray, FloatArray], FloatArray]
 def euclidean(A: FloatArray, B: FloatArray) -> FloatArray:
     """Compute the pairwise Euclidean distances between two sets of points.
 
-    Parameters
-    ----------
-    A : ndarray of shape (n_a, n_features)
-        First set of points.
-    B : ndarray of shape (n_b, n_features)
-        Second set of points.
+    Args:
+        A: First set of points, shape (n_a, n_features).
+        B: Second set of points, shape (n_b, n_features).
 
-    Returns
-    -------
-    ndarray of shape (n_a, n_b)
-        Distance from each point in A to each point in B.
+    Returns:
+        Distance from each point in A to each point in B, shape (n_a, n_b).
     """
     diff = A[:, None, :] - B[None, :, :]
     result: FloatArray = np.sqrt((diff**2).sum(axis=2))
@@ -38,17 +33,12 @@ def euclidean(A: FloatArray, B: FloatArray) -> FloatArray:
 def manhattan(A: FloatArray, B: FloatArray) -> FloatArray:
     """Compute the pairwise Manhattan distances between two sets of points.
 
-    Parameters
-    ----------
-    A : ndarray of shape (n_a, n_features)
-        First set of points.
-    B : ndarray of shape (n_b, n_features)
-        Second set of points.
+    Args:
+        A: First set of points, shape (n_a, n_features).
+        B: Second set of points, shape (n_b, n_features).
 
-    Returns
-    -------
-    ndarray of shape (n_a, n_b)
-        Distance from each point in A to each point in B.
+    Returns:
+        Distance from each point in A to each point in B, shape (n_a, n_b).
     """
     diff = A[:, None, :] - B[None, :, :]
     result: FloatArray = np.abs(diff).sum(axis=2)
@@ -61,21 +51,15 @@ _METRICS = {"euclidean": euclidean, "manhattan": manhattan}
 def resolve_metric(metric: str | DistanceFunc) -> DistanceFunc:
     """Return the distance function for a given metric.
 
-    Parameters
-    ----------
-    metric : str or callable
-        Name of a built-in metric (``"euclidean"`` or ``"manhattan"``) or a
-        custom distance function, which is returned unchanged.
+    Args:
+        metric: Name of a built-in metric (``"euclidean"`` or ``"manhattan"``) or a
+            custom distance function, which is returned unchanged.
 
-    Returns
-    -------
-    callable
+    Returns:
         The corresponding distance function.
 
-    Raises
-    ------
-    InvalidParameterError
-        If the metric name is unknown.
+    Raises:
+        InvalidParameterError: If the metric name is unknown.
     """
     if callable(metric):
         return metric

@@ -17,37 +17,27 @@ class KMeans(ReprMixin, BaseEstimator):
     The initial centers are distinct training samples chosen at random. The
     result depends on this choice and may be a local optimum.
 
-    Parameters
-    ----------
-    n_clusters : int, default=8
-        Number of clusters.
-    max_iter : int, default=300
-        Maximum number of iterations.
-    tol : float, default=1e-4
-        Stop when the total squared movement of the centers is at most this
-        value.
-    random_state : int or None, default=None
-        Seed for choosing the initial centers. Use an integer to obtain
-        reproducible results.
+    Args:
+        n_clusters: Number of clusters. Defaults to 8.
+        max_iter: Maximum number of iterations. Defaults to 300.
+        tol: Stop when the total squared movement of the centers is at most this value.
+            Defaults to 1e-4.
+        random_state: Seed for choosing the initial centers. Use an integer to obtain
+            reproducible results.
 
-    Attributes
-    ----------
-    cluster_centers_ : ndarray of shape (n_clusters, n_features)
-        Coordinates of the cluster centers.
-    labels_ : ndarray of shape (n_samples,)
-        Cluster index of each training sample.
-    inertia_ : float
-        Sum of squared distances from the samples to their closest center.
-    n_iter_ : int
-        Number of iterations performed.
+    Attributes:
+        cluster_centers_: Coordinates of the cluster centers, shape (n_clusters,
+            n_features).
+        labels_: Cluster index of each training sample, shape (n_samples,).
+        inertia_: Sum of squared distances from the samples to their closest center.
+        n_iter_: Number of iterations performed.
 
-    Examples
-    --------
-    >>> model = KMeans(n_clusters=2, random_state=0).fit([[0], [1], [5], [6]])
-    >>> model.labels_.tolist()
-    [0, 0, 1, 1]
-    >>> model.inertia_
-    1.0
+    Examples:
+        >>> model = KMeans(n_clusters=2, random_state=0).fit([[0], [1], [5], [6]])
+        >>> model.labels_.tolist()
+        [0, 0, 1, 1]
+        >>> model.inertia_
+        1.0
     """
 
     _param_names = ("n_clusters", "max_iter", "tol", "random_state")
@@ -71,18 +61,13 @@ class KMeans(ReprMixin, BaseEstimator):
 
         A cluster that loses all of its samples keeps its previous center.
 
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            Validated training samples.
-        y : None
-            Ignored. Present for consistency with the other estimators.
+        Args:
+            X: Validated training samples, shape (n_samples, n_features).
+            y: Ignored. Present for consistency with the other estimators.
 
-        Raises
-        ------
-        InvalidParameterError
-            If ``n_clusters`` is not between 1 and the number of samples, or
-            ``max_iter`` is less than 1.
+        Raises:
+            InvalidParameterError: If ``n_clusters`` is not between 1 and the number of
+                samples, or ``max_iter`` is less than 1.
         """
         if self.n_clusters < 1:
             raise InvalidParameterError(
@@ -101,6 +86,7 @@ class KMeans(ReprMixin, BaseEstimator):
         for i in range(self.max_iter):
             D = euclidean(X, centers)
             labels = D.argmin(axis=1)
+            self.n_iter_ = i + 1
             new_centers = centers.copy()
             for j in range(self.n_clusters):
                 points = X[labels == j]
@@ -114,29 +100,21 @@ class KMeans(ReprMixin, BaseEstimator):
         self.cluster_centers_ = centers
         self.labels_ = D.argmin(axis=1)
         self.inertia_ = float((D.min(axis=1) ** 2).sum())
-        self.n_iter_ = i + 1
 
     def predict(self, X: ArrayLike) -> NDArray[np.intp]:
         """Assign each sample in X to the closest cluster.
 
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Input samples.
+        Args:
+            X: Input samples, shape (n_samples, n_features).
 
-        Returns
-        -------
-        ndarray of shape (n_samples,)
-            Index of the closest cluster for each sample.
+        Returns:
+            Index of the closest cluster for each sample, shape (n_samples,).
 
-        Raises
-        ------
-        NotFittedError
-            If the model has not been fitted.
-        InvalidParameterError
-            If X is not numeric or contains NaN or infinite values.
-        ShapeMismatchError
-            If X has an invalid shape or number of features.
+        Raises:
+            NotFittedError: If the model has not been fitted.
+            InvalidParameterError: If X is not numeric or contains NaN or infinite
+                values.
+            ShapeMismatchError: If X has an invalid shape or number of features.
         """
         X_arr = self._validate_X_predict(X)
         D = euclidean(X_arr, self.cluster_centers_)

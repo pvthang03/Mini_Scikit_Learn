@@ -16,29 +16,20 @@ class KNN(ReprMixin, ClassifierMixin, BaseClassifier):
 
     Ties are resolved in favor of the smallest label in sorted order.
 
-    Parameters
-    ----------
-    n_neighbors : int, default=5
-        Number of neighbors that vote. Must be at least 1.
-    metric : str or callable, default="euclidean"
-        Metric name (``"euclidean"`` or ``"manhattan"``) or a custom distance
-        function.
+    Args:
+        n_neighbors: Number of neighbors that vote. Must be at least 1. Defaults to 5.
+        metric: Metric name (``"euclidean"`` or ``"manhattan"``) or a custom distance
+            function. Defaults to "euclidean".
 
-    Attributes
-    ----------
-    X_train_ : ndarray of shape (n_samples, n_features)
-        Copy of the training samples.
-    y_train_ : ndarray of shape (n_samples,)
-        Copy of the training labels.
-    classes_ : ndarray of shape (n_classes,)
-        Sorted unique labels.
+    Attributes:
+        X_train_: Copy of the training samples, shape (n_samples, n_features).
+        y_train_: Copy of the training labels, shape (n_samples,).
+        classes_: Sorted unique labels, shape (n_classes,).
 
-    Examples
-    --------
-    >>> model = KNN(n_neighbors=3)
-    >>> labels = model.fit([[0], [1], [5], [6]], ["a", "a", "b", "b"]).predict([[2]])
-    >>> labels.tolist()
-    ['a']
+    Examples:
+        >>> model = KNN(n_neighbors=3).fit([[0], [1], [5], [6]], ["a", "a", "b", "b"])
+        >>> model.predict([[2]]).tolist()
+        ['a']
     """
 
     _param_names = ("n_neighbors", "metric")
@@ -55,10 +46,9 @@ class KNN(ReprMixin, ClassifierMixin, BaseClassifier):
     def n_neighbors(self) -> int:
         """Number of neighbors that vote, always at least 1.
 
-        Raises
-        ------
-        InvalidParameterError
-            If the assigned value is not an integer greater than or equal to 1.
+        Raises:
+            InvalidParameterError: If the assigned value is not an integer greater than
+                or equal to 1.
         """
         return self._n_neighbors
 
@@ -71,18 +61,13 @@ class KNN(ReprMixin, ClassifierMixin, BaseClassifier):
     def _fit(self, X: NDArray[np.float64], y: NDArray[Any] | None) -> None:
         """Store a copy of the training data.
 
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            Validated training samples.
-        y : ndarray of shape (n_samples,)
-            Validated training labels.
+        Args:
+            X: Validated training samples, shape (n_samples, n_features).
+            y: Validated training labels, shape (n_samples,).
 
-        Raises
-        ------
-        InvalidParameterError
-            If ``n_neighbors`` exceeds the number of samples or the metric name is
-            unknown.
+        Raises:
+            InvalidParameterError: If ``n_neighbors`` exceeds the number of samples or
+                the metric name is unknown.
         """
         assert y is not None
         if self.n_neighbors > X.shape[0]:
@@ -97,24 +82,17 @@ class KNN(ReprMixin, ClassifierMixin, BaseClassifier):
     def predict(self, X: ArrayLike) -> NDArray[Any]:
         """Predict the label of each sample in X.
 
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Input samples.
+        Args:
+            X: Input samples, shape (n_samples, n_features).
 
-        Returns
-        -------
-        ndarray of shape (n_samples,)
-            Predicted labels.
+        Returns:
+            Predicted labels, shape (n_samples,).
 
-        Raises
-        ------
-        NotFittedError
-            If the model has not been fitted.
-        InvalidParameterError
-            If X is not numeric or contains NaN or infinite values.
-        ShapeMismatchError
-            If X has an invalid shape or number of features.
+        Raises:
+            NotFittedError: If the model has not been fitted.
+            InvalidParameterError: If X is not numeric or contains NaN or infinite
+                values.
+            ShapeMismatchError: If X has an invalid shape or number of features.
         """
         X_arr = self._validate_X_predict(X)
         distance = resolve_metric(self.metric)
