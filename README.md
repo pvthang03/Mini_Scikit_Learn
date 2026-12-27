@@ -16,7 +16,22 @@
 
 ## Cài đặt và chạy
 
-Cập nhật sau
+### Yêu cầu
+- Python >= 3.12
+
+### Cài đặt (Windows CMD)
+```cmd
+python -m venv .venv
+.venv\Scripts\activate.bat
+pip install -e ".[dev]"
+```
+
+### Kiểm tra mã nguồn và chạy test
+```cmd
+ruff check .
+mypy --strict src
+pytest
+```
 
 ## Cây thư mục
 
