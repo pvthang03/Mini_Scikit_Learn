@@ -5,13 +5,16 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
 from typing import Any, TextIO
+
 import numpy as np
 from numpy.typing import NDArray
+
 from mini_sklearn.exceptions import InvalidParameterError, ShapeMismatchError
 
 _DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
-@dataclass(frozen = True)
+
+@dataclass(frozen=True)
 class Dataset:
     """Container holding inputs, targets, and column names.
 
@@ -27,6 +30,7 @@ class Dataset:
     feature_names: tuple[str, ...]
     target_name: str
 
+
 class CSVDatasetReader:
     """Context manager for CSV file.
 
@@ -34,6 +38,7 @@ class CSVDatasetReader:
         path: Path to CSV file.
         encoding: Text encoding for opening CSV file.
     """
+
     def __init__(self, path: str | Path, encoding: str = "utf-8") -> None:
         """Store file path and encoding.
 
@@ -62,7 +67,7 @@ class CSVDatasetReader:
         if not self.path.is_file():
             raise InvalidParameterError("File not found.")
 
-        file_obj = self.path.open("r", encoding = self.encoding, newline = "")
+        file_obj = self.path.open("r", encoding=self.encoding, newline="")
 
         reader = csv.DictReader(file_obj)
         if not reader.fieldnames:
@@ -76,9 +81,10 @@ class CSVDatasetReader:
         self,
         exc_type: type[BaseException] | None,
         exc: BaseException | None,
-        tb: TracebackType | None
+        tb: TracebackType | None,
     ) -> None:
         """Close CSV file handle when leaving the with-block.
+
         Args:
             exc_type: Exception type if an error occurred, else None.
             exc: Exception instance if an error occurred, else None.
@@ -86,6 +92,7 @@ class CSVDatasetReader:
         """
         if self._file is not None and not self._file.closed:
             self._file.close()
+
 
 def load_csv(
     path: str | Path,
@@ -120,10 +127,10 @@ def load_csv(
         rows_x: list[list[float]] = []
         rows_y: list[Any] = []
 
-        for line_no, row in enumerate(reader, start = 2):
+        for line_no, row in enumerate(reader, start=2):
             if None in row or any(val is None for val in row.values()):
                 raise ShapeMismatchError(f"Malformed row at line {line_no}")
-            
+
             try:
                 rows_x.append([float(row[col]) for col in feature_names])
                 raw_y = row[target_column].strip()
@@ -135,20 +142,21 @@ def load_csv(
 
     if not rows_x:
         raise ShapeMismatchError("CSV file has no data rows")
-    
-    X = np.asarray(rows_x, dtype = np.float64)
+
+    X = np.asarray(rows_x, dtype=np.float64)
     if not np.isfinite(X).all():
         raise InvalidParameterError("Features must not contain NaN or inf")
-    
+
     y: NDArray[Any] = (
-        np.asarray(rows_y, dtype = np.float64)
+        np.asarray(rows_y, dtype=np.float64)
         if numeric_target
-        else np.asarray(rows_y, dtype = str)
+        else np.asarray(rows_y, dtype=str)
     )
 
     if numeric_target and not np.isfinite(y).all():
         raise InvalidParameterError("Targets must not contain NaN or inf")
-    return Dataset(X = X, y = y, feature_names = feature_names, target_name = target_column)
+    return Dataset(X=X, y=y, feature_names=feature_names, target_name=target_column)
+
 
 def load_iris(path: str | Path | None = None) -> Dataset:
     """Load Iris dataset.
@@ -160,7 +168,8 @@ def load_iris(path: str | Path | None = None) -> Dataset:
         Iris Dataset.
     """
     csv_path = _DATA_DIR / "iris.csv" if path is None else Path(path)
-    return load_csv(csv_path, "species", numeric_target = False)
+    return load_csv(csv_path, "species", numeric_target=False)
+
 
 def load_regression_sample(path: str | Path | None = None) -> Dataset:
     """Load regression sample dataset.
@@ -173,4 +182,4 @@ def load_regression_sample(path: str | Path | None = None) -> Dataset:
         Regression Dataset.
     """
     csv_path = _DATA_DIR / "regression_sample.csv" if path is None else Path(path)
-    return load_csv(csv_path, "target", numeric_target = True)
+    return load_csv(csv_path, "target", numeric_target=True)
