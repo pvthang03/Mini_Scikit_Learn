@@ -1,1 +1,1 @@
-# [C] Test cross_val_score, CVResult bằng estimator giả.
+"""Unit tests for cross_val_score and CVResult (Milestone 2)."""
