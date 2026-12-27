@@ -1,1 +1,1 @@
-# [C] ParamGrid: container (__len__, __iter__, __contains__).
+"""Parameter grid container for hyperparameter search."""
