@@ -26,5 +26,4 @@ class Node:
 
     def is_leaf(self) -> bool:
         """Return whether the node is a leaf."""
-
         return self.left is None and self.right is None

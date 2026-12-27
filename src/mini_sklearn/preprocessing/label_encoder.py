@@ -29,7 +29,6 @@ class LabelEncoder(ReprMixin, TransformerMixin, BaseEstimator):
         Raises:
             ShapeMismatchError: If X is empty or not one-dimensional.
         """
-
         X = np.asarray(X)
         if X.ndim != 1 or X.size == 0:
             raise ShapeMismatchError("Invalid input shape.")
@@ -47,7 +46,6 @@ class LabelEncoder(ReprMixin, TransformerMixin, BaseEstimator):
             X: Validated target labels.
             y: Ignored.
         """
-
         self._classes = np.unique(X)
         self._mapping = {
             label: i for i, label in enumerate(self._classes)
@@ -67,7 +65,6 @@ class LabelEncoder(ReprMixin, TransformerMixin, BaseEstimator):
             ShapeMismatchError: If X is not one-dimensional.
             InvalidParameterError: If X contains unknown labels.
         """
-
         self._check_is_fitted()
         X = np.asarray(X)
         if X.ndim != 1:
@@ -94,7 +91,6 @@ class LabelEncoder(ReprMixin, TransformerMixin, BaseEstimator):
             InvalidParameterError: If X contains non-integer or
                 out-of-range encoded values.
         """
-
         self._check_is_fitted()
         X = np.asarray(X)
         if X.ndim != 1:
@@ -109,5 +105,4 @@ class LabelEncoder(ReprMixin, TransformerMixin, BaseEstimator):
     @property
     def classes_(self) -> NDArray[Any]:
         """Return a defensive copy of the learned classes."""
-
         return self._classes.copy()

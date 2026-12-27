@@ -8,7 +8,6 @@ from mini_sklearn.exceptions import ShapeMismatchError
 
 def _probabilities(y: ArrayLike) -> NDArray[np.float64]:
     """Return the relative frequency of each distinct label."""
-
     labels = np.asarray(y)
     if labels.ndim != 1 or labels.size == 0:
         raise ShapeMismatchError("Expected a non-empty 1D array of labels.")
@@ -28,7 +27,6 @@ def gini(y: ArrayLike) -> float:
     Raises:
         ShapeMismatchError: If y is empty or not one-dimensional.
     """
-
     p = _probabilities(y)
     return float(1 - np.sum(p**2))
 
@@ -45,6 +43,5 @@ def entropy(y: ArrayLike) -> float:
     Raises:
         ShapeMismatchError: If y is empty or not one-dimensional.
     """
-
     p = _probabilities(y)
     return float(-np.sum(p * np.log2(p)))

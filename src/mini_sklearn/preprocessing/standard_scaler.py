@@ -20,7 +20,6 @@ class StandardScaler(BaseScaler):
             X: Validated training samples of shape (n_samples, n_features).
             y: Ignored.
         """
-
         self._mean = np.mean(X, axis = 0)
         self._std = np.std(X, axis = 0)
         self._std[self._std == 0] = 1
@@ -39,24 +38,20 @@ class StandardScaler(BaseScaler):
             ShapeMismatchError: If X has an invalid shape or number of features.
             InvalidParameterError: If X contains invalid values.
         """
-
         X = self._validate_X_predict(X)
         return (X - self._mean) / self._std
 
     @property
     def mean_(self) -> NDArray[np.float64]:
         """Return a copy of the training mean of each feature."""
-
         return self._mean.copy()
 
     @property
     def std_(self) -> NDArray[np.float64]:
         """Return the training standard deviations, with zeros replaced by one."""
-
         return self._std.copy()
-    
+
     @property
     def scale_(self) -> NDArray[np.float64]:
         """Return a copy of the scaling factors used for standardization."""
-
         return self._std.copy()
