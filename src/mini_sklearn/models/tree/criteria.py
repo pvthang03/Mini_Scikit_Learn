@@ -43,7 +43,7 @@ def entropy(y: ArrayLike) -> float:
         Entropy of the node in bits.
 
     Raises:
-        ValueError: If y is empty or not one-dimensional.
+        ShapeMismatchError: If y is empty or not one-dimensional.
     """
 
     p = _probabilities(y)
