@@ -21,16 +21,14 @@ class BaseEstimator(ABC):
     method validates the data and then calls the abstract ``_fit`` hook, which
     each subclass implements.
 
-    Attributes
-    ----------
-    n_features_in_ : int
-        Number of features seen during ``fit``. Only available after fitting.
+    Attributes:
+        n_features_in_: Number of features seen during ``fit``. Only available after
+            fitting.
 
-    Notes
-    -----
-    Subclasses must list every ``__init__`` parameter in ``_param_names`` and
-    store each one in an attribute of the same name. A missing name is silently
-    ignored by ``get_params``.
+    Note:
+        Subclasses must list every ``__init__`` parameter in ``_param_names`` and
+        store each one in an attribute of the same name. A missing name is silently
+        ignored by ``get_params``.
     """
 
     _param_names: tuple[str, ...] = ()  # __init__ parameter names, set by subclasses
@@ -43,15 +41,11 @@ class BaseEstimator(ABC):
     def get_params(self, deep: bool = True) -> dict[str, Any]:
         """Return the parameters of this estimator.
 
-        Parameters
-        ----------
-        deep : bool, default=True
-            If True, also return the parameters of nested estimators, using keys
-            of the form ``<name>__<nested_name>``.
+        Args:
+            deep: If True, also return the parameters of nested estimators, using keys
+                of the form ``<name>__<nested_name>``. Defaults to True.
 
-        Returns
-        -------
-        dict of str to Any
+        Returns:
             Parameter names mapped to their current values.
         """
         params: dict[str, Any] = {}
@@ -69,20 +63,14 @@ class BaseEstimator(ABC):
         All names are checked before any value is assigned, so an unknown name
         leaves every parameter unchanged.
 
-        Parameters
-        ----------
-        **params : Any
-            Parameter names and their new values.
+        Args:
+            **params: Parameter names and their new values.
 
-        Returns
-        -------
-        Self
+        Returns:
             The estimator itself.
 
-        Raises
-        ------
-        InvalidParameterError
-            If a name is not a parameter of this estimator.
+        Raises:
+            InvalidParameterError: If a name is not a parameter of this estimator.
         """
         for key in params:
             if key not in self._param_names:
@@ -94,22 +82,16 @@ class BaseEstimator(ABC):
     def _validate_X(self, X: ArrayLike) -> NDArray[np.float64]:
         """Convert X to a two-dimensional float array and validate it.
 
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Input samples.
+        Args:
+            X: Input samples, shape (n_samples, n_features).
 
-        Returns
-        -------
-        ndarray of shape (n_samples, n_features)
-            The validated samples.
+        Returns:
+            The validated samples, shape (n_samples, n_features).
 
-        Raises
-        ------
-        InvalidParameterError
-            If X is not numeric or contains NaN or infinite values.
-        ShapeMismatchError
-            If X is not two-dimensional or has no samples.
+        Raises:
+            InvalidParameterError: If X is not numeric or contains NaN or infinite
+                values.
+            ShapeMismatchError: If X is not two-dimensional or has no samples.
         """
         try:
             arr = np.asarray(X, dtype=np.float64)
@@ -131,23 +113,16 @@ class BaseEstimator(ABC):
         This is a hook with a default behavior: ``y=None`` is accepted so that
         unsupervised estimators work. Subclasses may override it.
 
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            Validated input samples.
-        y : array-like of shape (n_samples,) or None
-            Target values.
+        Args:
+            X: Validated input samples, shape (n_samples, n_features).
+            y: Target values, shape (n_samples,), or None.
 
-        Returns
-        -------
-        ndarray of shape (n_samples,) or None
-            The validated targets, or None if ``y`` is None.
+        Returns:
+            The validated targets, shape (n_samples,), or None if ``y`` is None.
 
-        Raises
-        ------
-        ShapeMismatchError
-            If y is not one-dimensional or its length differs from the number of
-            samples in X.
+        Raises:
+            ShapeMismatchError: If y is not one-dimensional or its length differs from
+                the number of samples in X.
         """
         if y is None:
             return None
@@ -164,24 +139,17 @@ class BaseEstimator(ABC):
         This is a template method: subclasses must implement ``_fit`` and should
         not override ``fit``.
 
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training samples.
-        y : array-like of shape (n_samples,) or None, default=None
-            Target values. Ignored by unsupervised estimators.
+        Args:
+            X: Training samples, shape (n_samples, n_features).
+            y: Target values, shape (n_samples,), or None. Ignored by unsupervised
+                estimators.
 
-        Returns
-        -------
-        Self
+        Returns:
             The fitted estimator.
 
-        Raises
-        ------
-        InvalidParameterError
-            If the data or a parameter has an invalid value.
-        ShapeMismatchError
-            If X or y has an invalid shape.
+        Raises:
+            InvalidParameterError: If the data or a parameter has an invalid value.
+            ShapeMismatchError: If X or y has an invalid shape.
         """
         X_arr = self._validate_X(X)
         y_arr = self._validate_y(X_arr, y)
@@ -198,12 +166,9 @@ class BaseEstimator(ABC):
         Subclasses must implement this method and store everything they learn in
         attributes whose names end with an underscore.
 
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            Validated training samples.
-        y : ndarray of shape (n_samples,) or None
-            Validated target values.
+        Args:
+            X: Validated training samples, shape (n_samples, n_features).
+            y: Validated target values, shape (n_samples,), or None.
         """
 
     @property
@@ -214,10 +179,8 @@ class BaseEstimator(ABC):
     def _check_is_fitted(self) -> None:
         """Ensure that the estimator has been fitted.
 
-        Raises
-        ------
-        NotFittedError
-            If ``fit`` has not completed successfully.
+        Raises:
+            NotFittedError: If ``fit`` has not completed successfully.
         """
         if not self._is_fitted:
             raise NotFittedError(f"{type(self).__name__} is not fitted yet")
@@ -227,25 +190,18 @@ class BaseEstimator(ABC):
 
         Every ``predict`` and ``transform`` method should call this first.
 
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Input samples.
+        Args:
+            X: Input samples, shape (n_samples, n_features).
 
-        Returns
-        -------
-        ndarray of shape (n_samples, n_features)
-            The validated samples.
+        Returns:
+            The validated samples, shape (n_samples, n_features).
 
-        Raises
-        ------
-        NotFittedError
-            If the estimator has not been fitted.
-        InvalidParameterError
-            If X is not numeric or contains NaN or infinite values.
-        ShapeMismatchError
-            If X has an invalid shape or a different number of features than the
-            training data.
+        Raises:
+            NotFittedError: If the estimator has not been fitted.
+            InvalidParameterError: If X is not numeric or contains NaN or infinite
+                values.
+            ShapeMismatchError: If X has an invalid shape or a different number of
+                features than the training data.
         """
         self._check_is_fitted()
         arr = self._validate_X(X)
@@ -271,24 +227,18 @@ class BaseRegressor(BaseEstimator):
     ) -> NDArray[Any] | None:
         """Validate y, which is required for regression.
 
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            Validated input samples.
-        y : array-like of shape (n_samples,) or None
-            Target values.
+        Args:
+            X: Validated input samples, shape (n_samples, n_features).
+            y: Target values, shape (n_samples,), or None.
 
-        Returns
-        -------
-        ndarray of shape (n_samples,)
-            The validated targets as floating-point numbers.
+        Returns:
+            The validated targets as floating-point numbers, shape (n_samples,).
 
-        Raises
-        ------
-        ShapeMismatchError
-            If y is None, is not one-dimensional or does not match X.
-        InvalidParameterError
-            If y is not numeric or contains NaN or infinite values.
+        Raises:
+            ShapeMismatchError: If y is None, is not one-dimensional or does not match
+                X.
+            InvalidParameterError: If y is not numeric or contains NaN or infinite
+                values.
         """
         if y is None:
             raise ShapeMismatchError("y is required for fitting")
@@ -317,22 +267,17 @@ class BaseClassifier(BaseEstimator):
     ) -> NDArray[Any] | None:
         """Validate y, which is required for classification.
 
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            Validated input samples.
-        y : array-like of shape (n_samples,) or None
-            Target values.
+        Args:
+            X: Validated input samples, shape (n_samples, n_features).
+            y: Target values, shape (n_samples,), or None.
 
-        Returns
-        -------
-        ndarray of shape (n_samples,)
-            The validated labels in their original data type.
+        Returns:
+            The validated labels in their original data type, shape (n_samples,).
 
-        Raises
-        ------
-        ShapeMismatchError
-            If y is None, is not one-dimensional or does not match X.
+        Raises:
+            ShapeMismatchError: If y is None, is not one-dimensional or does not match
+                X.
+            InvalidParameterError: If y contains NaN or infinite values.
         """
         if y is None:
             raise ShapeMismatchError("y is required for fitting")

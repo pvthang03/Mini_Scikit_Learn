@@ -20,9 +20,7 @@ class ReprMixin:
     def __repr__(self: Estimator) -> str:
         """Return the class name followed by its current parameters.
 
-        Returns
-        -------
-        str
+        Returns:
             String representation of the estimator.
         """
         parts = []
@@ -37,22 +35,15 @@ class ClassifierMixin:
     def score(self: Predictor, X: ArrayLike, y: ArrayLike) -> float:
         """Return the accuracy of the predictions for X.
 
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Test samples.
-        y : array-like of shape (n_samples,)
-            True labels for X.
+        Args:
+            X: Test samples, shape (n_samples, n_features).
+            y: True labels for X, shape (n_samples,).
 
-        Returns
-        -------
-        float
+        Returns:
             Fraction of correctly classified samples, between 0 and 1.
 
-        Raises
-        ------
-        ShapeMismatchError
-            If y and the predictions have different shapes.
+        Raises:
+            ShapeMismatchError: If y and the predictions have different shapes.
         """
         y_pred = self.predict(X)
         y_true = np.asarray(y)
@@ -69,16 +60,11 @@ class TransformerMixin:
     ) -> NDArray[np.float64]:
         """Fit the transformer to X and return the transformed X.
 
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Input samples.
-        y : array-like of shape (n_samples,) or None, default=None
-            Target values, passed to ``fit``.
+        Args:
+            X: Input samples, shape (n_samples, n_features).
+            y: Target values, passed to ``fit``, shape (n_samples,), or None.
 
-        Returns
-        -------
-        ndarray
+        Returns:
             The transformed samples.
         """
         return self.fit(X, y).transform(X)

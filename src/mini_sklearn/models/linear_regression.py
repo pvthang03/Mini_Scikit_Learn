@@ -15,23 +15,18 @@ class LinearRegression(ReprMixin, BaseRegressor):
     The model ``y = X @ coef_ + intercept_`` is fitted by minimizing the sum of
     squared errors.
 
-    Parameters
-    ----------
-    fit_intercept : bool, default=True
-        Whether to estimate an intercept. If False, the intercept is zero.
+    Args:
+        fit_intercept: Whether to estimate an intercept. If False, the intercept is
+            zero. Defaults to True.
 
-    Attributes
-    ----------
-    coef_ : ndarray of shape (n_features,)
-        Estimated coefficients.
-    intercept_ : float
-        Estimated intercept.
+    Attributes:
+        coef_: Estimated coefficients, shape (n_features,).
+        intercept_: Estimated intercept.
 
-    Examples
-    --------
-    >>> model = LinearRegression().fit([[1], [2], [3]], [3, 5, 7])
-    >>> model.predict([[10]]).round(2)
-    array([21.])
+    Examples:
+        >>> model = LinearRegression().fit([[1], [2], [3]], [3, 5, 7])
+        >>> model.predict([[10]]).round(2)
+        array([21.])
     """
 
     _param_names = ("fit_intercept",)
@@ -44,12 +39,9 @@ class LinearRegression(ReprMixin, BaseRegressor):
     def _fit(self, X: NDArray[np.float64], y: NDArray[Any] | None) -> None:
         """Estimate the coefficients and the intercept.
 
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            Validated training samples.
-        y : ndarray of shape (n_samples,)
-            Validated target values.
+        Args:
+            X: Validated training samples, shape (n_samples, n_features).
+            y: Validated target values, shape (n_samples,).
         """
         assert y is not None
         if self.fit_intercept:
@@ -64,24 +56,17 @@ class LinearRegression(ReprMixin, BaseRegressor):
     def predict(self, X: ArrayLike) -> NDArray[np.float64]:
         """Predict the target values for X.
 
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Input samples.
+        Args:
+            X: Input samples, shape (n_samples, n_features).
 
-        Returns
-        -------
-        ndarray of shape (n_samples,)
-            Predicted values.
+        Returns:
+            Predicted values, shape (n_samples,).
 
-        Raises
-        ------
-        NotFittedError
-            If the model has not been fitted.
-        InvalidParameterError
-            If X is not numeric or contains NaN or infinite values.
-        ShapeMismatchError
-            If X has an invalid shape or number of features.
+        Raises:
+            NotFittedError: If the model has not been fitted.
+            InvalidParameterError: If X is not numeric or contains NaN or infinite
+                values.
+            ShapeMismatchError: If X has an invalid shape or number of features.
         """
         X_arr = self._validate_X_predict(X)
         result: NDArray[np.float64] = X_arr @ self.coef_ + self.intercept_
