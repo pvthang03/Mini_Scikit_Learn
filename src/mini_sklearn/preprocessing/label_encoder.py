@@ -27,7 +27,7 @@ class LabelEncoder(ReprMixin, TransformerMixin, BaseEstimator):
             The fitted encoder.
 
         Raises:
-            ValueError: If X is empty or not one-dimensional.
+            ShapeMismatchError: If X is empty or not one-dimensional.
         """
 
         X = np.asarray(X)
@@ -63,8 +63,9 @@ class LabelEncoder(ReprMixin, TransformerMixin, BaseEstimator):
             An array of encoded integer labels.
 
         Raises:
-            ValueError: If the encoder has not been fitted, X is not
-                one-dimensional, or X contains unknown labels.
+            NotFittedError: If the encoder has not been fitted.
+            ShapeMismatchError: If X is not one-dimensional.
+            InvalidParameterError: If X contains unknown labels.
         """
 
         self._check_is_fitted()
@@ -88,8 +89,10 @@ class LabelEncoder(ReprMixin, TransformerMixin, BaseEstimator):
             An array of original target labels.
 
         Raises:
-            ValueError: If the encoder has not been fitted, X is not
-                one-dimensional, or X contains invalid encoded values.
+            NotFittedError: If the encoder has not been fitted.
+            ShapeMismatchError: If X is not one-dimensional.
+            InvalidParameterError: If X contains non-integer or
+                out-of-range encoded values.
         """
 
         self._check_is_fitted()

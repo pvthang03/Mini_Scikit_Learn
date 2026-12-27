@@ -26,7 +26,7 @@ def gini(y: ArrayLike) -> float:
         Gini impurity of the node.
 
     Raises:
-        ValueError: If y is empty or not one-dimensional.
+        ShapeMismatchError: If y is empty or not one-dimensional.
     """
 
     p = _probabilities(y)

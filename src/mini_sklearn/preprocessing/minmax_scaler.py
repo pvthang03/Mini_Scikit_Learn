@@ -25,7 +25,8 @@ class MinMaxScaler(BaseScaler):
                 Defaults to (0, 1).
 
         Raises:
-            ValueError: If the lower bound is not less than the upper bound.
+            InvalidParameterError: If the lower bound is not less than
+                the upper bound.
         """
 
         super().__init__()
