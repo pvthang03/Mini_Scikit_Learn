@@ -16,7 +16,92 @@
 
 ## Cài đặt và chạy
 
-Cập nhật sau
+Yêu cầu: **Python 3.12 trở lên** và Git. Các lệnh dưới đây chạy tại thư mục gốc của repo (nơi có `pyproject.toml`).
+
+### 1. Tải mã nguồn
+
+```bash
+git clone https://github.com/pvthang03/Mini_Scikit_Learn.git
+cd Mini_Scikit_Learn
+```
+
+### 2. Tạo và bật môi trường ảo
+
+Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+Nếu PowerShell báo không cho chạy script, chạy lệnh sau rồi bật lại (chỉ có hiệu lực trong cửa sổ đang mở):
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+```
+
+macOS / Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Cài đặt
+
+```bash
+python -m pip install -e ".[dev]"
+```
+
+Lệnh này cài package cùng `numpy`, `matplotlib` và các công cụ kiểm tra (`ruff`, `mypy`, `pytest`, `pytest-cov`, `scikit-learn`). Cần giữ tùy chọn `-e` vì `load_iris()` và `load_regression_sample()` đọc dữ liệu từ thư mục `data/` của repo.
+
+### 4. Chạy ví dụ
+
+Tạo file `vi_du.py` với nội dung sau rồi chạy `python vi_du.py`:
+
+```python
+"""Train KNN on the Iris dataset and print the results."""
+
+from mini_sklearn.datasets import load_iris
+from mini_sklearn.metrics import ConfusionMatrix, accuracy_score
+from mini_sklearn.model_selection.split import train_test_split
+from mini_sklearn.models.knn import KNN
+from mini_sklearn.preprocessing.standard_scaler import StandardScaler
+
+data = load_iris()
+X_train, X_test, y_train, y_test = train_test_split(
+    data.X, data.y, test_size=0.2, random_state=0
+)
+
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+model = KNN(n_neighbors=5).fit(X_train, y_train)
+y_pred = model.predict(X_test)
+
+print(model)
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print(ConfusionMatrix.from_predictions(y_test, y_pred))
+```
+
+Kết quả:
+
+```text
+KNN(n_neighbors=5, metric='euclidean')
+Accuracy: 0.9
+ConfusionMatrix(labels=('setosa', 'versicolor', 'virginica'), matrix=[[5, 0, 0], [0, 12, 1], [0, 2, 10]])
+```
+
+Chương trình demo `python -m mini_sklearn` sẽ được hoàn thiện ở Mốc 2.
+
+### 5. Kiểm tra mã nguồn
+
+```bash
+python -m ruff check .
+python -m mypy --strict src
+python -m pytest
+```
 
 ## Cây thư mục
 
