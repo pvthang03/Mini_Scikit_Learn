@@ -1,0 +1,82 @@
+$ ruff check . 
+All checks passed!
+ 
+$ mypy --strict src 
+Success: no issues found in 30 source files
+ 
+$ pytest 
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.2.0, pluggy-1.7.0 -- D:\Mini_Scikit_Learn\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Mini_Scikit_Learn
+configfile: pyproject.toml
+testpaths: tests
+plugins: cov-7.1.0
+collecting ... collected 64 items
+
+tests/comparison/test_compare_metrics_selection.py::test_compare_binary_metrics_with_sklearn PASSED [  1%]
+tests/comparison/test_compare_metrics_selection.py::test_compare_multiclass_and_confusion_matrix_with_sklearn PASSED [  3%]
+tests/comparison/test_compare_metrics_selection.py::test_compare_mse_with_sklearn PASSED [  4%]
+tests/model_selection/test_split.py::test_train_test_split_sizes_and_pairing[0.2-2] PASSED [  6%]
+tests/model_selection/test_split.py::test_train_test_split_sizes_and_pairing[0.25-3] PASSED [  7%]
+tests/model_selection/test_split.py::test_train_test_split_sizes_and_pairing[0.5-5] PASSED [  9%]
+tests/model_selection/test_split.py::test_train_test_split_reproducible_and_no_shuffle PASSED [ 10%]
+tests/model_selection/test_split.py::test_train_test_split_invalid_test_size[0.0] PASSED [ 12%]
+tests/model_selection/test_split.py::test_train_test_split_invalid_test_size[1.0] PASSED [ 14%]
+tests/model_selection/test_split.py::test_train_test_split_invalid_test_size[-0.2] PASSED [ 15%]
+tests/model_selection/test_split.py::test_train_test_split_invalid_test_size[1.5] PASSED [ 17%]
+tests/model_selection/test_split.py::test_train_test_split_invalid_test_size[True] PASSED [ 18%]
+tests/model_selection/test_split.py::test_train_test_split_shape_and_type_errors PASSED [ 20%]
+tests/models/test_knn.py::test_distance[euclidean-5] PASSED              [ 21%]
+tests/models/test_knn.py::test_distance[manhattan-7] PASSED              [ 23%]
+tests/models/test_knn.py::test_predict PASSED                            [ 25%]
+tests/models/test_knn.py::test_invalid_n_neighbors PASSED                [ 26%]
+tests/models/test_linear_regression.py::test_coef PASSED                 [ 28%]
+tests/models/test_linear_regression.py::test_intercept PASSED            [ 29%]
+tests/models/test_linear_regression.py::test_predict PASSED              [ 31%]
+tests/preprocessing/test_label_encoder.py::test_label_encoder PASSED     [ 32%]
+tests/preprocessing/test_label_encoder.py::test_inverse_transform PASSED [ 34%]
+tests/preprocessing/test_label_encoder.py::test_classes PASSED           [ 35%]
+tests/preprocessing/test_label_encoder.py::test_single_class PASSED      [ 37%]
+tests/preprocessing/test_label_encoder.py::test_unknown_label PASSED     [ 39%]
+tests/preprocessing/test_label_encoder.py::test_invalid_encoded_value PASSED [ 40%]
+tests/preprocessing/test_label_encoder.py::test_not_fitted PASSED        [ 42%]
+tests/preprocessing/test_scalers.py::test_standard_scaler PASSED         [ 43%]
+tests/preprocessing/test_scalers.py::test_minmax_scaler PASSED           [ 45%]
+tests/preprocessing/test_scalers.py::test_minmax_scaler_custom_range PASSED [ 46%]
+tests/preprocessing/test_scalers.py::test_constant_feature PASSED        [ 48%]
+tests/preprocessing/test_scalers.py::test_transform_new_data PASSED      [ 50%]
+tests/preprocessing/test_scalers.py::test_not_fitted PASSED              [ 51%]
+tests/preprocessing/test_scalers.py::test_invalid_feature_range PASSED   [ 53%]
+tests/preprocessing/test_scalers.py::test_feature_mismatch PASSED        [ 54%]
+tests/test_base.py::test_get_params PASSED                               [ 56%]
+tests/test_base.py::test_predict_before_fit_raises PASSED                [ 57%]
+tests/test_base.py::test_fit_rejects_bad_value[nan] PASSED               [ 59%]
+tests/test_base.py::test_fit_rejects_bad_value[inf] PASSED               [ 60%]
+tests/test_base.py::test_set_params_unknown_name_raises PASSED           [ 62%]
+tests/test_base.py::test_fit_rejects_1d_X PASSED                         [ 64%]
+tests/test_base.py::test_fit_rejects_different_lengths PASSED            [ 65%]
+tests/test_datasets.py::test_load_iris_and_regression PASSED             [ 67%]
+tests/test_datasets.py::test_csv_context_manager_closes_file PASSED      [ 68%]
+tests/test_datasets.py::test_load_csv_validation_errors PASSED           [ 70%]
+tests/test_exceptions.py::test_exception_inheritance[InvalidParameterError] PASSED [ 71%]
+tests/test_exceptions.py::test_exception_inheritance[NotFittedError] PASSED [ 73%]
+tests/test_exceptions.py::test_exception_inheritance[ShapeMismatchError] PASSED [ 75%]
+tests/test_exceptions.py::test_raise_and_catch_by_base[MiniSklearnError-base error] PASSED [ 76%]
+tests/test_exceptions.py::test_raise_and_catch_by_base[InvalidParameterError-invalid value] PASSED [ 78%]
+tests/test_exceptions.py::test_raise_and_catch_by_base[NotFittedError-not fitted] PASSED [ 79%]
+tests/test_exceptions.py::test_raise_and_catch_by_base[ShapeMismatchError-wrong shape] PASSED [ 81%]
+tests/test_metrics.py::test_accuracy_score[y_true0-y_pred0-1.0] PASSED   [ 82%]
+tests/test_metrics.py::test_accuracy_score[y_true1-y_pred1-0.0] PASSED   [ 84%]
+tests/test_metrics.py::test_accuracy_score[y_true2-y_pred2-0.75] PASSED  [ 85%]
+tests/test_metrics.py::test_precision_and_recall_binary PASSED           [ 87%]
+tests/test_metrics.py::test_precision_and_recall_macro_multiclass PASSED [ 89%]
+tests/test_metrics.py::test_mean_squared_error[y_true0-y_pred0-0.0] PASSED [ 90%]
+tests/test_metrics.py::test_mean_squared_error[y_true1-y_pred1-4.666666666666667] PASSED [ 92%]
+tests/test_metrics.py::test_metrics_validation_errors PASSED             [ 93%]
+tests/test_metrics.py::test_confusion_matrix_and_addition PASSED         [ 95%]
+tests/test_metrics.py::test_confusion_matrix_validation_errors PASSED    [ 96%]
+tests/test_mixins.py::test_repr PASSED                                   [ 98%]
+tests/test_mixins.py::test_score PASSED                                  [100%]
+
+============================= 64 passed in 1.45s ==============================
